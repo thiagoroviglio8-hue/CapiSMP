@@ -6,6 +6,7 @@ module.exports = {
   guildId: process.env.GUILD_ID,
   welcomeChannelId: process.env.WELCOME_CHANNEL_ID || null,
   logChannelId: process.env.LOG_CHANNEL_ID || null,
+  supportRoleId: process.env.SUPPORT_ROLE_ID || null,
   suggestionsChannelId: process.env.SUGGESTIONS_CHANNEL_ID || null,
   minecraftHost: process.env.MINECRAFT_HOST || null,
   minecraftPort: Number(process.env.MINECRAFT_PORT || 25565),
