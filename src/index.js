@@ -51,6 +51,14 @@ client.once(Events.ClientReady, async readyClient => {
   }
 });
 
+client.on(Events.GuildMemberRemove, async member => {
+  if (!config.goodbyeChannelId) return;
+  const channel = await member.guild.channels.fetch(config.goodbyeChannelId).catch(() => null);
+  if (channel?.isTextBased()) {
+    await channel.send({ embeds: [embed("Hasta pronto", `**${member.user.tag}** salió de la comunidad de CapiSMP. ¡Te esperamos de vuelta!`)] }).catch(() => {});
+  }
+});
+
 client.on(Events.GuildMemberAdd, async member => {
   if (config.welcomeChannelId) {
     const channel = await member.guild.channels.fetch(config.welcomeChannelId).catch(() => null);
@@ -94,14 +102,14 @@ client.on(Events.InteractionCreate, async interaction => {
       }
 
       if (commandName === "minecraft") {
-        if (!config.minecraftHost) {
+        if (!config.minecraftIp) {
           return interaction.reply({ content: "El estado de Minecraft todavía no está configurado. Añade MINECRAFT_HOST al archivo .env.", ephemeral: true });
         }
         await interaction.deferReply();
         try {
-          const result = await status(config.minecraftHost, config.minecraftPort, { timeout: 5000 });
+          const result = await status(config.minecraftIp, config.minecraftPort, { timeout: 5000 });
           return interaction.editReply({
-            embeds: [embed("Estado de CapiSMP", `**Estado:** 🟢 En línea\n**Jugadores:** ${result.players.online}/${result.players.max}\n**Versión:** ${result.version}`)]
+            embeds: [embed("Estado de CapiSMP", `**Estado:** 🟢 En línea\n**Jugadores:** ${result.players.online}/${result.players.max}\n**Versión:** ${config.minecraftVersion || result.version}`)]
           });
         } catch {
           return interaction.editReply({ embeds: [embed("Estado de CapiSMP", "🔴 No se pudo conectar con el servidor. Puede estar apagado o la dirección no está bien configurada.")] });
