@@ -4,7 +4,7 @@ module.exports = {
   async execute(interaction, client) {
     if (interaction.isChatInputCommand()) {
       const command = client.commands.get(interaction.commandName);
-      if (!command) return interaction.reply({ content: "Ese comando no está cargado. Vuelve a desplegar los comandos.", ephemeral: true });
+      if (!command) return interaction.reply({ content: "Ese comando no está cargado. Ejecuta npm run deploy para registrarlo.", ephemeral: true });
       try {
         await command.execute(interaction, client, client.config);
       } catch (error) {
@@ -15,7 +15,6 @@ module.exports = {
       }
       return;
     }
-
     if (!interaction.isButton()) return;
     try {
       if (interaction.customId === "ticket_open") {
@@ -40,12 +39,12 @@ module.exports = {
         await interaction.reply({ content: `Ticket creado: ${channel}`, ephemeral: true });
         return;
       }
-
       if (interaction.customId === "ticket_close") {
         if (!interaction.channel?.name.startsWith("ticket-")) return interaction.reply({ content: "Este botón solo funciona dentro de un ticket.", ephemeral: true });
         const ownerId = interaction.channel.topic?.match(/ticket-owner:(\d{17,20})/)?.[1];
+        const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
         const isStaff = interaction.memberPermissions?.has(PermissionsBitField.Flags.ManageChannels) ||
-          (client.config.staffRoleId && interaction.member?.roles?.cache?.has(client.config.staffRoleId));
+          (client.config.staffRoleId && member?.roles.cache.has(client.config.staffRoleId));
         if (ownerId !== interaction.user.id && !isStaff) return interaction.reply({ content: "Solo quien abrió el ticket o el staff puede cerrarlo.", ephemeral: true });
         const logChannel = client.config.ticketLogChannelId ? await interaction.guild.channels.fetch(client.config.ticketLogChannelId).catch(() => null) : null;
         if (logChannel?.isTextBased()) await logChannel.send({ embeds: [new EmbedBuilder().setColor(client.config.embedColor).setTitle("Ticket cerrado").setDescription(`Canal: #${interaction.channel.name}\nCerrado por: ${interaction.user.tag}\nID: ${interaction.channel.id}`).setTimestamp()] }).catch(() => {});
@@ -53,7 +52,6 @@ module.exports = {
         setTimeout(() => interaction.channel?.delete("Ticket cerrado").catch(() => {}), 3000);
         return;
       }
-
       if (interaction.customId === "giveaway_join") {
         const giveaway = client.giveaways.get(interaction.message.id);
         if (!giveaway) return interaction.reply({ content: "Este sorteo ya terminó o el bot se reinició.", ephemeral: true });
