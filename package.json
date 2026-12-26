@@ -9,7 +9,7 @@
     "check": "node scripts/check.js"
   },
   "engines": {
-    "node": ">=18.17.0"
+    "node": ">=24.0.0"
   },
   "dependencies": {
     "discord.js": "^14.19.3",
